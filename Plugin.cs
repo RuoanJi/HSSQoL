@@ -126,6 +126,11 @@ public class QoLBehaviour : MonoBehaviour
         }
         if (Plugin.LateReady) GameFeed.Tick();
         if (Plugin.LateReady) JobChain.Tick();
+        if (Plugin.LateReady)
+        {
+            try { PartyChain.Tick(); }
+            catch (Exception e) { Plugin.L.LogError($"PartyChain: {e}"); }
+        }
         try { CapSwitch.Tick(); }
         catch (Exception e) { Plugin.L.LogError($"CapSwitch: {e}"); }
         if (Plugin.LateReady)

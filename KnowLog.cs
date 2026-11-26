@@ -64,18 +64,19 @@ internal static class KnowLog
     private static DateTime _start = DateTime.Now;
     private static bool _show;
 
-    // Event lines from other features (满仓自动转职), shown in the panel's right column. In memory only.
+    // Event lines from other features (满仓自动转职, 队伍连续转职), shown in the panel's right column. In memory only.
     private const int MaxEvents = 100;
     private static readonly List<(DateTime at, string text)> _events = new();
 
-    /// <summary>Adds a line to the panel's 满仓自动转职 list (newest first, last MaxEvents kept).</summary>
+    /// <summary>Adds a line to the panel's 转职记录 list (newest first, last MaxEvents kept).</summary>
     internal static void AddEvent(string text)
     {
         if (_events.Count > 0 && _events[^1].text == text) { _events[^1] = (DateTime.Now, text); return; }
         _events.Add((DateTime.Now, text));
         if (_events.Count > MaxEvents) _events.RemoveAt(0);
+        _eventScroll = Vector2.zero;   // show the newest line
     }
-    private static Vector2 _scroll;
+    private static Vector2 _scroll, _eventScroll;
 
     internal static void Bind(ConfigFile cfg)
     {
@@ -228,7 +229,7 @@ internal static class KnowLog
 
     // ---------------------------------------------------------------- panel
 
-    private static GUIStyle _box, _head, _cell, _num, _pos, _dim, _warn;
+    private static GUIStyle _box, _head, _cell, _num, _pos, _dim, _warn, _wrap;
     private static Texture2D _bg;
 
     private static void Styles()
@@ -250,6 +251,7 @@ internal static class KnowLog
         _dim.normal.textColor = new Color(0.6f, 0.65f, 0.7f);
         _warn = new GUIStyle(_num);
         _warn.normal.textColor = new Color(1f, 0.75f, 0.35f);
+        _wrap = new GUIStyle(_cell) { wordWrap = true, clipping = TextClipping.Overflow };
     }
 
     internal static void Draw()
@@ -261,8 +263,10 @@ internal static class KnowLog
         GUI.Box(r, GUIContent.none, _box);
         float x = r.x + 12, y = r.y + 8, iw = w - 24;
 
-        GUI.Label(new Rect(x, y, iw - 100, 24), $"战斗队员知识获取 ({PanelKey.Value} 关闭)", _head);
-        if (GUI.Button(new Rect(x + iw - 80, y, 80, 24), "重置")) Reset();
+        GUI.Label(new Rect(x, y, iw - 260, 24), $"战斗队员知识获取 ({PanelKey.Value} 关闭)", _head);
+        if (GUI.Button(new Rect(x + iw - 80, y, 80, 24), "重置")) { Reset(); _events.Clear(); }
+        if (GUI.Button(new Rect(x + iw - 250, y, 160, 24), PartyChain.Pending ? "运行中…" : "队伍连续转职") && !PartyChain.Pending)
+            PartyChain.Request();
         y += 28;
         var span = DateTime.Now - _start;
         GUI.Label(new Rect(x, y, iw, 22), $"自 {_start:MM-dd HH:mm}，{FormatSpan(span)}。每格：本次获得，下行为当前等级 · 每小时获得（按加入队伍后的时间算）。", _cell);
@@ -315,19 +319,38 @@ internal static class KnowLog
         if (members.Count == 0) GUI.Label(new Rect(0, 0, iw, 20), "没有战斗队伍成员（或还没读档）。", _cell);
         GUI.EndScrollView();
 
-        // Right column: 满仓自动转职 events.
+        // Right column: 满仓自动转职 and 队伍连续转职 events.
         float ex = x + 750, ew = iw - 750, ey = tableBottom + 6;
         if (ew > 150)
         {
-            GUI.Label(new Rect(ex, ey, ew, 22), "满仓自动转职记录", _head);
+            GUI.Label(new Rect(ex, ey, ew, 22), "转职记录", _head);
             ey += 24;
             if (_events.Count == 0)
-                GUI.Label(new Rect(ex, ey, ew, 20), CapSwitch.Enabled.Value ? "还没有记录。" : $"未开启（{CapSwitch.ToggleKey.Value}）。", _cell);
-            for (int i = _events.Count - 1; i >= 0 && ey <= r.yMax - 28; i--, ey += 20)
+                GUI.Label(new Rect(ex, ey, ew, 20), CapSwitch.Enabled.Value ? "还没有记录。" : $"满仓自动转职未开启（{CapSwitch.ToggleKey.Value}）。", _cell);
+            // Time in its own column; the text wraps onto as many lines as it needs (a long line would otherwise
+            // wrap at the space after the time and show nothing but the time). Newest first, scrollable.
+            const float timeW = 42, barW = 18;
+            float tw = ew - timeW - barW;
+            var heights = new float[_events.Count];
+            float total = 0;
+            for (int i = 0; i < _events.Count; i++)
+                total += heights[i] = Math.Max(20, _wrap.CalcHeight(new GUIContent(_events[i].text), tw));
+            var view = new Rect(ex, ey, ew, r.yMax - 8 - ey);
+            _eventScroll = GUI.BeginScrollView(view, _eventScroll, new Rect(0, 0, ew - barW, Math.Max(total, 1)));
+            float ly = 0;
+            for (int i = _events.Count - 1; i >= 0; i--)
             {
-                var (at, text) = _events[i];
-                GUI.Label(new Rect(ex, ey, ew, 20), $"{at:HH:mm} {text}", _cell);
+                float th = heights[i];
+                // Only draw what's visible.
+                if (ly + th >= _eventScroll.y && ly <= _eventScroll.y + view.height)
+                {
+                    var (at, text) = _events[i];
+                    GUI.Label(new Rect(0, ly, timeW, 20), $"{at:HH:mm}", _cell);
+                    GUI.Label(new Rect(timeW, ly, tw, th), text, _wrap);
+                }
+                ly += th;
             }
+            GUI.EndScrollView();
         }
 
         // Sources (only those that actually gave knowledge).

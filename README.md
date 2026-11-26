@@ -9,6 +9,7 @@ HSSQoL 是 Kairosoft《大海贼探险物语DX》（High Sea Saga DX，Steam / W
 - **强化满级**：自动挑选食物，一键将角色的当前职业升到满级。
 - **转职满级**：在转职页面一键转到下一个未通关的职业，并升到满级。
 - **连续转职**：在转职页面反复执行转职满级，直到没有可转的职业或全部职业通关。
+- **队伍连续转职**：在 F8 面板一键对所有战斗队伍成员依次执行连续转职，强化道具或勋章不够时停下，并在面板里列出每人通关了几个职业。
 - **转职后装回技能**：修正游戏的一个问题：装备的其他职业技能（比如忍者的技能）在转职后不再丢失。游戏自己的转职和转职满级都有效。
 - **批量出售**：在港口商店一键卖出多余的装备、食物和药。
 - **全部出售（蛋）**：在怪物牧场一键卖掉仓库里的所有蛋。
@@ -135,6 +136,16 @@ HSSQoL 是 Kairosoft《大海贼探险物语DX》（High Sea Saga DX，Steam / W
 每一步之间会等游戏的窗口（职业通关窗口、Method = Game 时的强化窗口）关闭后再继续。打开「跳过职业通关动画」（F4）后这些窗口会自动关闭，整个过程无需操作；没打开时每个窗口点掉后会自动继续。结束时会弹出游戏自己的对话框，显示停止原因、这次一共通关了几个职业，以及通关了哪些职业。
 
 全部通关后如果角色还有剩余的知识，可以再按一次开始新一轮。
+
+### 队伍连续转职
+
+F8 面板右上角的 **队伍连续转职** 按钮按队伍、按位置依次对每个战斗队伍成员执行连续转职，不打开任何页面或窗口（职业通关奖励直接发放）。当前职业没满级的会先强化满级。
+
+- 一名队员没有可转的职业（知识不够）或全部职业都通关后，换下一名队员；
+- 强化道具不够把新职业升到满级时，整个过程停下（转职前就估算，不会把队员留在低等级的新职业上）；
+- 开启了 `AllowMedalJobs` 且勋章不够转某个职业时，整个过程停下。
+
+结束后面板的「转职记录」里会列出每名队员这次精通了几个职业，没有精通新职业的队员合并为一行；中途停下时会注明原因（强化道具不足、勋章不足）。需要先关闭游戏窗口。正在探索的队伍也会照常转职。
 
 ## 转职后装回技能
 
@@ -480,6 +491,7 @@ HSSQoL is a quality-of-life mod for Kairosoft's *High Sea Saga DX* (大海贼探
 - **Power up to max (强化满级)**: picks the food automatically and levels a character's current job to max in one click.
 - **Switch job and max (转职满级)**: on the job-change page, one click switches to the next unmastered job and levels it to max.
 - **Chain job switches (连续转职)**: on the job-change page, repeats 转职满级 until no job can be switched to or every job is mastered.
+- **Chain job switches for the whole party (队伍连续转职)**: one button in the F8 panel runs 连续转职 on every combat-party crew in turn, stops when power-up items or medals run short, and lists in the panel how many jobs each crew mastered.
 - **Re-equip job skill after switching (转职后装回技能)**: fixes a game issue where an equipped job skill (e.g. 忍者's) is lost after changing jobs. Works for the game's own job change and for 转职满级.
 - **Bulk sell (批量出售)**: in port shops, one click sells surplus equipment, food and potions.
 - **Sell all eggs (全部出售)**: at the monster ranch, one click sells every egg in your warehouses.
@@ -606,6 +618,16 @@ The **连续转职** ("chain job switches") button, right of 道具 (Items) on t
 Between steps it waits for the game's windows (the Job Master window, and the power-up windows with Method = Game) to close. With "Skip job-mastered animation" (F4) on they close by themselves and the whole run needs no input; with it off, the chain carries on after you click each one away. When it ends, the game's own dialog shows why it stopped, how many jobs were mastered in this run, and which ones.
 
 If the character still has knowledge left after mastering every job, press it again to start the next round.
+
+### Whole party (队伍连续转职)
+
+The **队伍连续转职** button at the top right of the F8 panel runs 连续转职 on every combat-party crew, party by party and slot by slot, without opening any page or window (the job-clear bonus is granted directly). A crew whose current job isn't at max is powered up to max first.
+
+- When a crew has no job it can switch to (not enough knowledge) or completes the round, it moves on to the next crew;
+- when the power-up items can't bring the new job to max, the whole run stops (checked before switching, so no crew is left at a low level on a new job);
+- with `AllowMedalJobs` on, when there aren't enough medals for a job, the whole run stops.
+
+At the end the panel's 转职记录 list shows how many jobs each crew mastered (crews that mastered none share one line) and, if the run stopped early, why (not enough power-up items or medals). Game windows must be closed first. Parties out exploring are included too.
 
 ## Re-equip job skill after switching (转职后装回技能)
 

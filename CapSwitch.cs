@@ -83,7 +83,7 @@ internal static class CapSwitch
     }
 
     /// <summary>No window on top of the main view, no exploring fight, nothing else feeding.</summary>
-    private static bool Safe()
+    internal static bool Safe()
     {
         if (JobChain.Active || GameFeed.Busy) return false;
         var p = main.AppData.GetInstance()?.player_;
@@ -95,7 +95,7 @@ internal static class CapSwitch
 
     private static List<AutoFeed.Food> Capped(List<AutoFeed.Food> foods) => foods.Where(f => f.MaxNum > 0 && f.Have >= f.MaxNum).ToList();
 
-    private static List<Character> PartyCrews(Player p)
+    internal static List<Character> PartyCrews(Player p)
     {
         var list = new List<Character>();
         var parties = p.force_;
@@ -162,7 +162,16 @@ internal static class CapSwitch
         if (!c.IsJobLvMax()) { why = $"{c.GetJobName()} Lv {c.GetLv()}/{c.GetLvMax()}, not max"; return null; }
         var target = JobSwitch.FindTarget(c, app);
         if (target == null) { why = "no job to switch to"; return null; }
+        if (!EnoughFood(c, target, foods, out why)) return null;
+        return target;
+    }
 
+    /// <summary>
+    /// Whether the usable food (estimated with the foods' average EXP, KeepAtLeast left alone) brings
+    /// <paramref name="target"/> from Lv 1 to max, with 5% to spare. Foods must come from AutoFeed.Foods(sample: true).
+    /// </summary>
+    internal static bool EnoughFood(Character c, Job target, List<AutoFeed.Food> foods, out string why)
+    {
         // EXP the new job needs from Lv 1: GetLvMax/GetLvExp read the current job, so look with it set briefly.
         int old = c.jobID_, need;
         c.jobID_ = target.id_;
@@ -170,9 +179,9 @@ internal static class CapSwitch
         finally { c.jobID_ = old; }
         int keep = AutoFeed.KeepAtLeast.Value;
         double have = foods.Where(f => f.Avg > 0).Sum(f => Math.Max(0, f.Have - keep) * f.Avg);
-        if (have < need * 1.05) { why = $"not enough food for {target.name_} (need {need:N0} EXP, have ~{have:N0})"; return null; }
+        if (have < need * 1.05) { why = $"not enough food for {target.name_} (need {need:N0} EXP, have ~{have:N0})"; return false; }
         why = null;
-        return target;
+        return true;
     }
 
     private static void Done(string msg, string log)
