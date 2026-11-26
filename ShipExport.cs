@@ -36,7 +36,7 @@ internal static class ShipExport
             "Also export once automatically after a save is loaded (when the crew are loaded).");
     }
 
-    private static void Log(string s) => Plugin.L.LogInfo($"[export] {s}");
+    private static void Log(string s) => Plugin.Dbg($"[export] {s}");
 
     internal static void Tick()
     {

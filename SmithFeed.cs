@@ -60,7 +60,7 @@ internal static class SmithFeed
         DiscScalePercent = cfg.Bind("SmithFeed", "DiscScalePercent", 135, "Button size as a percentage of the game's round icons.");
     }
 
-    private static void Log(string s) => Plugin.L.LogInfo($"[smithfeed] {s}");
+    private static void Log(string s) => Plugin.Dbg($"[smithfeed] {s}");
 
     [HarmonyPatch(typeof(SubForm), "DrawWharfSmith")]
     [HarmonyPostfix]

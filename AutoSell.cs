@@ -64,7 +64,7 @@ internal static class AutoSell
         ButtonY = cfg.Bind("AutoSell", "ButtonY", 199, "Button centre Y on the sell screen (game units).");
     }
 
-    private static void Log(string s) => Plugin.L.LogInfo($"[autosell] {s}");
+    private static void Log(string s) => Plugin.Dbg($"[autosell] {s}");
 
     [HarmonyPatch(typeof(SubForm), "DrawWharfShopItem")]
     [HarmonyPostfix]

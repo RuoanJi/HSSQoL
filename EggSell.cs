@@ -45,7 +45,7 @@ internal static class EggSell
         ButtonY = cfg.Bind("EggSell", "ButtonY3", 157, "Button centre Y on the egg sale list (game units).");
     }
 
-    private static void Log(string s) => Plugin.L.LogInfo($"[eggsell] {s}");
+    private static void Log(string s) => Plugin.Dbg($"[eggsell] {s}");
 
     private static bool IsSaleList(SubForm sf) =>
         sf != null && sf.type_ == EggListPage && sf.mode_ == ModeSale && sf.processStep_ == StepSelect;

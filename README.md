@@ -85,7 +85,7 @@ HSSQoL 是 Kairosoft《大海贼探险物语DX》（High Sea Saga DX，Steam / W
 
 如果食物不够升到满级，Mod 会吃完所有允许使用的食物，然后停在差一点满级的位置，不会发放职业通关奖励。
 
-每一口都会记录在 `BepInEx\LogOutput.log` 里（`[autofeed]` 开头）：吃了什么、经验和等级前后的变化、库存的变化。
+打开 `[Debug] VerboseLog` 后，每一口都会记录在 `BepInEx\LogOutput.log` 里（`[autofeed]` 开头）：吃了什么、经验和等级前后的变化、库存的变化。
 
 可在 `BepInEx\config\hssqol.cfg` 的 `[AutoFeed]` 中设置：
 
@@ -402,7 +402,7 @@ Mod 在**每次转职后**都把游戏记住的那个技能装回去：
 - 收获只能靠不在队伍里的船员，所以队伍外的船员很少时，收获会变慢。
 - 和“船员只做勾选的活动”可以同时打开：队伍成员仍按勾选挑活动，只是挑设施时跳过收获设施。
 - 打开方法：在 `BepInEx\config\hssqol.cfg` 的 `[PartyNoHarvest]` 下把 `Enabled` 改为 `true`，然后重启游戏。没有快捷键。
-- 每次有人选中收获设施（每次启动前 100 次）会以 Debug 级别写入日志，默认不显示；要核对时在 `BepInEx\config\BepInEx.cfg` 的 `LogLevels` 里加上 `Debug`。如果有队伍成员选中了收获设施，会以警告显示。
+- 每次有人选中收获设施（每次启动前 100 次）会写入日志，但只在打开 `[Debug] VerboseLog` 时记录。如果有队伍成员选中了收获设施，会以警告显示。
 
 | 设置 | 默认 | 说明 |
 |---|---|---|
@@ -426,6 +426,7 @@ Mod 在**每次转职后**都把游戏记住的那个技能装回去：
 
 - **鼠标滚轮**：在列表中用滚轮代替上下方向键（`[Input]`：`WheelScroll`、`WheelInvert`、`WheelStepsPerNotch`）。右键保持游戏原本的功能。
 - **F1**：显示或隐藏调试面板（强化满级的最近一次结果），每次启动默认关闭（`[Debug]`）。
+- **`[Debug] VerboseLog`**（默认关闭）：把 Mod 的诊断信息（喂食步骤、转职、连续探索、补丁列表等）写进 `BepInEx\LogOutput.log`。警告和错误总会记录。排查问题时打开，改完需重启游戏。
 
 ## 参考资料
 
@@ -555,7 +556,7 @@ Every bite follows the game's own power-up rules. These were read from the game'
 
 If there isn't enough food to reach max, it uses all allowed food, stops short of max, and does not grant the job-clear bonus.
 
-Every bite is logged to `BepInEx\LogOutput.log` (lines starting with `[autofeed]`): the food, EXP and level before and after, and the stock left.
+With `[Debug] VerboseLog` on, every bite is logged to `BepInEx\LogOutput.log` (lines starting with `[autofeed]`): the food, EXP and level before and after, and the stock left.
 
 Settings, under `[AutoFeed]` in `BepInEx\config\hssqol.cfg`:
 
@@ -872,7 +873,7 @@ With `[PartyNoHarvest] Enabled` on, **crew in a combat party** never pick a harv
 - Harvesting is left to crew outside parties, so with few of them harvests come in more slowly.
 - Works together with "Crew only do checked activities": party crew still choose activities by their boxes and just skip harvest facilities when choosing a facility.
 - To turn it on, set `Enabled` to `true` under `[PartyNoHarvest]` in `BepInEx\config\hssqol.cfg`, then restart the game. There is no hotkey.
-- Each harvest-facility pick (the first 100 per launch) is logged at Debug level, hidden by default; to check it, add `Debug` to `LogLevels` in `BepInEx\config\BepInEx.cfg`. A party member picking a harvest facility is shown as a warning.
+- Each harvest-facility pick (the first 100 per launch) is logged when `[Debug] VerboseLog` is on. A party member picking a harvest facility is shown as a warning.
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -896,6 +897,7 @@ With `[ThriftFix] Enabled` on (the default), a crew with 节约心 set uses a sh
 
 - **Mouse wheel:** scrolls lists like the Up/Down keys (`[Input]`: `WheelScroll`, `WheelInvert`, `WheelStepsPerNotch`). Right-click keeps the game's own behaviour.
 - **F1:** shows or hides the debug panel with the last power-up-to-max result. It's off at every launch (`[Debug]`).
+- **`[Debug] VerboseLog`** (default off): writes the mod's diagnostic lines (feeding steps, job switches, explore runs, patch list...) to `BepInEx\LogOutput.log`. Warnings and errors are always logged. Turn it on when troubleshooting; restart the game after changing it.
 
 ## Reference docs
 

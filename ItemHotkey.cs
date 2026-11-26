@@ -68,7 +68,7 @@ internal static class ItemHotkey
 
     private static void Toast(string s)
     {
-        Plugin.L.LogInfo($"[itemkey] {s}");
+        Plugin.Dbg($"[itemkey] {s}");
         _toast = s;
         _toastUntil = Time.unscaledTime + 2.5f;
     }

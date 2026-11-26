@@ -18,7 +18,7 @@ internal static class MenuProbe
 {
     private static int _captureFrame = -1;
     private static bool Capturing => Time.frameCount == _captureFrame;
-    private static void Log(string s) => Plugin.L.LogInfo($"[menu f{Time.frameCount}] {s}");
+    private static void Log(string s) => Plugin.Dbg($"[menu f{Time.frameCount}] {s}");
 
     internal static void Tick()
     {

@@ -94,7 +94,7 @@ internal static class ContinuousExplore
     private static void Stop(string why)
     {
         if (_stage == Stage.Off) return;
-        Plugin.L.LogInfo($"[explore] stop after {_runs} run(s): {why}");
+        Plugin.Dbg($"[explore] stop after {_runs} run(s): {why}");
         _stopReason = $"连续探索结束 ({_runs} 次): {why}";
         _msgUntil = Time.unscaledTime + 6f;
         _stage = Stage.Off;
@@ -133,7 +133,7 @@ internal static class ContinuousExplore
                     _sawClear = false;
                     _stage = Stage.Running;
                     _reopened = null;
-                    Plugin.L.LogInfo($"[explore] run {_runs} started: {_course.name_} (stamina left {p.GetStamina()})");
+                    Plugin.Dbg($"[explore] run {_runs} started: {_course.name_} (stamina left {p.GetStamina()})");
                 }
                 else if (++_wait > 300) Stop("没有开始探索");   // ~15 s at 20 fps: the game refused (dialog etc.)
                 break;
@@ -296,7 +296,7 @@ internal static class ContinuousExplore
             _runs++;
             _sawClear = false;
             _savePending = true;
-            Plugin.L.LogInfo($"[explore] run {_runs} started at clear: {_course.name_} (stamina left {__instance.GetStamina()})");
+            Plugin.Dbg($"[explore] run {_runs} started at clear: {_course.name_} (stamina left {__instance.GetStamina()})");
         }
         catch (Exception e) { Plugin.L.LogError($"[explore] restart: {e}"); Stop("出错"); }
     }
@@ -351,7 +351,7 @@ internal static class ContinuousExplore
             _stopRequested = false;
             string why = CantRun();
             if (why != null) { _stopReason = why; _msgUntil = Time.unscaledTime + 6f; return; }
-            Plugin.L.LogInfo($"[explore] start: {course.name_}, cost {course.GetCost()}, stamina {P.GetStamina()}");
+            Plugin.Dbg($"[explore] start: {course.name_}, cost {course.GetCost()}, stamina {P.GetStamina()}");
             main.AppData.GetInstance().RemoveAllPopup();
             ForceEditData.GetInstance().Init();
             picker.result_ = 0;

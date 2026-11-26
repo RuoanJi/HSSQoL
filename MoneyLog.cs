@@ -226,7 +226,7 @@ internal static class MoneyLog
             _lastPlayer = p.Pointer;
             _last = now;
             if (_sessionStartMoney == long.MinValue || !first) { _sessionStartMoney = now; }
-            if (!first) Plugin.L.LogInfo($"[money] save changed, balance {now:N0}");
+            if (!first) Plugin.Dbg($"[money] save changed, balance {now:N0}");
             return;
         }
         if (now != _last)

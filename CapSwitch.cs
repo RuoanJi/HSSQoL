@@ -42,7 +42,7 @@ internal static class CapSwitch
     private static int _runsLeft;          // runs allowed for the current trigger
     private static float _toastUntil, _waitUntil;
 
-    private static void Log(string s) => Plugin.L.LogInfo($"[capswitch] {s}");
+    private static void Log(string s) => Plugin.Dbg($"[capswitch] {s}");
 
     internal static void Bind(ConfigFile cfg)
     {

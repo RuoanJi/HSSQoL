@@ -61,7 +61,7 @@ internal static class JobMasterSkip
         if (!Input.GetKeyDown(ToggleKey.Value)) return;
         Enabled.Value = !Enabled.Value;
         _toastUntil = Time.unscaledTime + 2f;
-        Plugin.L.LogInfo($"[jobmasterskip] {(Enabled.Value ? "on" : "off")}");
+        Plugin.Dbg($"[jobmasterskip] {(Enabled.Value ? "on" : "off")}");
     }
 
     /// <summary>The top-right label is showing (labels below it shift down).</summary>

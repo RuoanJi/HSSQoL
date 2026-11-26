@@ -75,7 +75,7 @@ internal static unsafe class SpeedHack
                 long real; GetSystemTimeAsFileTime(&real);
                 detail += $", in-game clock now {(_wall.Fake(real) - real) / 1e7:0} s ahead of real time";
             }
-            Plugin.L.LogInfo($"[speed] {(Active ? "on" : "off")} ({detail})");
+            Plugin.Dbg($"[speed] {(Active ? "on" : "off")} ({detail})");
         }
         catch (Exception e)
         {
@@ -169,7 +169,7 @@ internal static unsafe class SpeedHack
                   + Patch(m, "kernel32.dll", "GetTickCount", tick)
                   + Patch(m, "winmm.dll", "timeGetTime", tgt)
                   + Patch(m, "kernel32.dll", "GetSystemTimeAsFileTime", wall);
-            Plugin.L.LogInfo($"[speed] {m}: patched {n} import(s)");
+            Plugin.Dbg($"[speed] {m}: patched {n} import(s)");
         }
         _installed = true;
 
@@ -181,7 +181,7 @@ internal static unsafe class SpeedHack
     {
         foreach (var (slot, original) in _patched) WriteSlot(slot, original);
         _patched.Clear();
-        Plugin.L.LogInfo("[speed] imports restored");
+        Plugin.Dbg("[speed] imports restored");
     }
 
     private static int Patch(string module, string dll, string func, IntPtr hook)

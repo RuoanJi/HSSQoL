@@ -84,7 +84,7 @@ internal static class PartyNoHarvest
                 string name;
                 try { name = __instance.crew_.GetName(); } catch { name = "#" + __instance.forceID_; }
                 if (_logged.Add(name))
-                    Plugin.L.LogDebug($"[partynoharvest] {name} (in party): hiding {_masked.Count} harvest facilities");
+                    Plugin.Dbg($"[partynoharvest] {name} (in party): hiding {_masked.Count} harvest facilities");
             }
         }
         catch (Exception e)
@@ -111,7 +111,7 @@ internal static class PartyNoHarvest
             _picks++;
             var msg = $"[partynoharvest] pick {__instance.crew_.GetName()} -> harvest type {model.type_} (in party: {party})";
             if (party) Plugin.L.LogWarning(msg + " UNEXPECTED"); // the rule failed: always show it
-            else Plugin.L.LogDebug(msg);
+            else Plugin.Dbg(msg);
         }
         catch (Exception e) { Plugin.L.LogError($"[partynoharvest] pick: {e.Message}"); }
     }

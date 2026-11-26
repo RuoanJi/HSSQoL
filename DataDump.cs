@@ -72,7 +72,7 @@ internal static class DataDump
             File.WriteAllText(path, JsonSerializer.Serialize(root,
                 new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
             AutoFeed.Show($"Data dumped to {path}");
-            Plugin.L.LogInfo($"[dump] wrote {path}");
+            Plugin.Dbg($"[dump] wrote {path}");
         }
         catch (Exception e) { Plugin.L.LogError($"[dump] failed: {e}"); }
     }

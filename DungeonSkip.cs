@@ -78,7 +78,7 @@ internal static class DungeonSkip
         if (!Input.GetKeyDown(ToggleKey.Value)) return;
         Enabled.Value = !Enabled.Value;
         _toastUntil = Time.unscaledTime + 2f;
-        Plugin.L.LogInfo($"[dungeonskip] {(Enabled.Value ? "on" : "off")}");
+        Plugin.Dbg($"[dungeonskip] {(Enabled.Value ? "on" : "off")}");
     }
 
     /// <summary>The top-right label is showing (labels below it shift down).</summary>
@@ -114,7 +114,7 @@ internal static class DungeonSkip
         yes.result_ = 0;
         f.dialog_ = yes;
         f.processStep_ = StepImprisonAll;
-        Plugin.L.LogInfo($"[dungeonskip] imprisoning all {f.ary1_?.Size() ?? 0} prisoner(s)");
+        Plugin.Dbg($"[dungeonskip] imprisoning all {f.ary1_?.Size() ?? 0} prisoner(s)");
     }
 
     private const int Talk = 0;   // SubForm.TYPE_TALK: ProTalk = OK flushes the text, OK again next page / Pop; no choices
@@ -151,7 +151,7 @@ internal static class DungeonSkip
             if (On && !_looping && __instance.type_ != _lastType && InDungeon())
             {
                 _lastType = __instance.type_;
-                Plugin.L.LogInfo($"[dungeonskip] seen in dungeon (not skipped): SubForm type {_lastType}");
+                Plugin.Dbg($"[dungeonskip] seen in dungeon (not skipped): SubForm type {_lastType}");
             }
             return;
         }
@@ -164,7 +164,7 @@ internal static class DungeonSkip
         if (__instance.type_ != _lastType && !_looping)
         {
             _lastType = __instance.type_;
-            Plugin.L.LogInfo($"[{(__state == ModeDungeon ? "dungeonskip" : "jobmasterskip")}] fast-forwarding SubForm type {_lastType} (step {__instance.processStep_})");
+            Plugin.Dbg($"[{(__state == ModeDungeon ? "dungeonskip" : "jobmasterskip")}] fast-forwarding SubForm type {_lastType} (step {__instance.processStep_})");
         }
     }
 

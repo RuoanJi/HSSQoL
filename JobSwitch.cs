@@ -46,7 +46,7 @@ internal static class JobSwitch
             "After any job change (the game's own or 转职满级), re-equip the skill the game took off when the character switched into that skill's job. The game only does this when the new job's skill isn't learned yet, so it never happens when re-mastering jobs. Uses the game's own saved field; the mod stores nothing.");
     }
 
-    private static void Log(string s) => Plugin.L.LogInfo($"[jobswitch] {s}");
+    private static void Log(string s) => Plugin.Dbg($"[jobswitch] {s}");
 
     /// <summary>What one 转职满级 press did (used by 连续转职 to decide whether to go on).</summary>
     internal enum StepResult { Error, NoCharacter, NotMax, OpenedClearWindow, NoTarget, Switched }

@@ -36,7 +36,7 @@ internal static class GameFeed
 
     internal static bool Busy => _char != null;
 
-    private static void Log(string s) => Plugin.L.LogInfo($"[autofeed] {s}");
+    private static void Log(string s) => Plugin.Dbg($"[autofeed] {s}");
 
     private static int StatCount() =>
         main.AppData.GetInstance().itemList_.FirstOrDefault(i => i?.type_ == ItemData.TYPE_POWER_UP)?.addParam_?.Length ?? 0;

@@ -18,6 +18,13 @@ public class Plugin : BasePlugin
     internal static ManualLogSource L;
     internal static ConfigEntry<KeyCode> DebugOverlayKey;
     internal static ConfigEntry<bool> MenuProbeEnabled;
+    internal static ConfigEntry<bool> VerboseLog;
+
+    /// <summary>Diagnostic/trace log line. Written (at Info, so BepInEx shows it) only when [Debug] VerboseLog is on.</summary>
+    internal static void Dbg(string s)
+    {
+        if (VerboseLog != null && VerboseLog.Value) L.LogInfo(s);
+    }
 
     /// <summary>On-screen debug info (the 强化满级 panel). Toggled with F1; always starts off.</summary>
     internal static bool DebugOverlay;
@@ -25,8 +32,10 @@ public class Plugin : BasePlugin
     public override void Load()
     {
         L = Log;
+        VerboseLog = Config.Bind("Debug", "VerboseLog", false,
+            "Writes the mod's diagnostic lines (feeding steps, job switches, explore runs, patch list...) to the BepInEx log. Warnings and errors are always logged.");
         DebugOverlayKey = Config.Bind("Debug", "OverlayToggleKey", KeyCode.F1,
-            "Shows or hides on-screen debug info (the 强化满级 panel). Off at every launch. Logging is always on.");
+            "Shows or hides on-screen debug info (the 强化满级 panel). Off at every launch.");
         MenuProbeEnabled = Config.Bind("Debug", "MenuProbe", false,
             "Enables F6: logs one frame of menu draw calls (hooks Graphics every frame, so leave off normally).");
         InputRemap.Bind(Config);
@@ -58,7 +67,7 @@ public class Plugin : BasePlugin
         // All patches touch game types (e.g. form.SubForm) whose static constructors need loaded
         // game data, so they're applied once a save is loaded: see PatchLate.
         Harmony = new Harmony(Guid);
-        L.LogInfo($"{Name} {Version} loaded");
+        Dbg($"{Name} {Version} loaded");
     }
 
     internal static Harmony Harmony;
@@ -85,7 +94,7 @@ public class Plugin : BasePlugin
         catch (Exception e) { L.LogError($"Late patching KnowLog failed: {e}"); }
         // Listing patched methods makes it easy to spot a target that vanished after a game update.
         foreach (var m in Harmony.GetPatchedMethods())
-            L.LogInfo($"Patched {m.DeclaringType?.FullName}.{m.Name}({m.GetParameters().Length} args)");
+            Dbg($"Patched {m.DeclaringType?.FullName}.{m.Name}({m.GetParameters().Length} args)");
     }
 }
 
@@ -98,7 +107,7 @@ public class QoLBehaviour : MonoBehaviour
         if (Input.GetKeyDown(Plugin.DebugOverlayKey.Value))
         {
             Plugin.DebugOverlay = !Plugin.DebugOverlay;
-            Plugin.L.LogInfo($"Debug overlay {(Plugin.DebugOverlay ? "on" : "off")}");
+            Plugin.Dbg($"Debug overlay {(Plugin.DebugOverlay ? "on" : "off")}");
         }
         Plugin.PatchLate();
         if (Plugin.LateReady && Plugin.MenuProbeEnabled.Value) MenuProbe.Tick();

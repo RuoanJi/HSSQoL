@@ -137,7 +137,7 @@ internal static class FeedButton
     /// <summary>The character whose command menu is on screen, if drawn in the last few frames.</summary>
     internal static Human MenuHuman => Time.frameCount - _menuHumanFrame <= 3 ? _menuHuman : null;
 
-    private static void Log(string s) => Plugin.L.LogInfo($"[feedbtn f{Time.frameCount}] {s}");
+    private static void Log(string s) => Plugin.Dbg($"[feedbtn f{Time.frameCount}] {s}");
 
     [HarmonyPatch(typeof(SubForm), "DrawSubCommand")]
     [HarmonyPrefix]

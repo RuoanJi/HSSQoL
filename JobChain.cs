@@ -40,7 +40,7 @@ internal static class JobChain
 
     internal static bool Active => _page != null;
 
-    private static void Log(string s) => Plugin.L.LogInfo($"[jobchain] {s}");
+    private static void Log(string s) => Plugin.Dbg($"[jobchain] {s}");
 
     internal static void ButtonPressed(SubForm page, Character c, Human h)
     {

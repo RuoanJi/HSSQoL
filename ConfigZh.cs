@@ -45,7 +45,8 @@ internal static class ConfigZh
         ["CrewWork.StrictCheckboxes"] = "船员只做活动设置里勾选的活动（收集甲板道具、补给、解析、船内设施）。一个都没勾时和原版游戏一样。修改后需重启游戏。",
 
         // [Debug] 调试
-        ["Debug.OverlayToggleKey"] = "显示或隐藏屏幕上的调试信息（强化满级面板）。每次启动默认关闭。日志总是开启。",
+        ["Debug.VerboseLog"] = "把 Mod 的诊断信息（喂食步骤、转职、连续探索、补丁列表等）写进 BepInEx 日志。警告和错误总会记录。",
+        ["Debug.OverlayToggleKey"] = "显示或隐藏屏幕上的调试信息（强化满级面板）。每次启动默认关闭。",
         ["Debug.MenuProbe"] = "启用 F6：把一帧的菜单绘制调用写进日志（会每帧挂钩 Graphics，平时请保持关闭）。",
 
         // [DungeonSkip] 跳过迷宫结算

@@ -140,7 +140,7 @@ internal static class AutoFeed
         if (!text.Contains('\n')) Log(text);
     }
 
-    private static void Log(string s) => Plugin.L.LogInfo($"[autofeed] {s}");
+    private static void Log(string s) => Plugin.Dbg($"[autofeed] {s}");
 
     internal static string Describe(Character c)
     {

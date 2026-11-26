@@ -45,7 +45,7 @@ internal static class CrewWork
         if (!any || h.CheckWork(bit, true)) return false;
         string name = SafeName(h);
         if (_logged.Add(name + "|" + what))
-            Plugin.L.LogDebug($"[crewwork] {name}: skipping {what} (unchecked; own flags {h.crewWorkType_})");
+            Plugin.Dbg($"[crewwork] {name}: skipping {what} (unchecked; own flags {h.crewWorkType_})");
         return true;
     }
 
