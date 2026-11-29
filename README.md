@@ -17,6 +17,7 @@ HSSQoL 是 Kairosoft《大海贼探险物语DX》（High Sea Saga DX，Steam / W
 - **游戏加速**：按 F2 开关，倍率可自由设置。
 - **跳过迷宫结算**：按 F3 开关，迷宫通关后的横幅、宝箱展示、经验结算、俘虏选择和迷宫内对话一闪而过。
 - **跳过职业通关动画**：按 F4 开关，职业升到满级时弹出的职业通关窗口一闪而过，连续转职满级时不用一个个点。
+- **满仓自动转职**：按 F5 开关。强化道具达到持有上限时，自动对一名战斗队伍成员执行转职满级（队员轮流，不符合条件的跳过），先吃掉满仓的道具，后面掉落的道具不再浪费。
 - **连续探索**：在迷宫出发页面一键反复打同一个迷宫，直到体力用完。
 - **道具快捷键**：探索队伍战斗中按 3 / 4 / 5 直接使用回复药，SP 药、光环之药、速度之药也可设键。
 - **资金流水**：按 F7 查看钱从哪里来、花到哪里去，按来源（商店、战斗、各个设施的使用费等）统计。
@@ -401,11 +402,25 @@ Mod 在**每次转职后**都把游戏记住的那个技能装回去：
 - 收获只能靠不在队伍里的船员，所以队伍外的船员很少时，收获会变慢。
 - 和“船员只做勾选的活动”可以同时打开：队伍成员仍按勾选挑活动，只是挑设施时跳过收获设施。
 - 打开方法：在 `BepInEx\config\hssqol.cfg` 的 `[PartyNoHarvest]` 下把 `Enabled` 改为 `true`，然后重启游戏。没有快捷键。
-- 日志里会记下每次有人选中收获设施（每次启动前 100 次），方便核对。
+- 每次有人选中收获设施（每次启动前 100 次）会以 Debug 级别写入日志，默认不显示；要核对时在 `BepInEx\config\BepInEx.cfg` 的 `LogLevels` 里加上 `Debug`。如果有队伍成员选中了收获设施，会以警告显示。
 
 | 设置 | 默认 | 说明 |
 |---|---|---|
 | `Enabled` | false | 战斗队伍成员不去收获设施 |
+
+## 修复「节约心」（游戏 Bug）
+
+**这是游戏本身的 Bug，本功能用来修复它。** 怪盗的职业技能「节约心」（日文 節約の心）的说明是“高几率节约船内设施的使用费”，但在原版游戏里它**完全没有效果**：船员使用设施时，游戏确实检查了技能、也掷了几率，却把结果丢掉，照样收全额费用。
+
+打开 `[ThriftFix] Enabled` 后（默认打开），装备了「节约心」的船员每次使用船内设施时，有技能自己的几率（60%）免费，不扣金币或解析点。
+
+- 只看正在使用设施的那名船员是否装备了该技能，其他船员不受影响。
+- 设施菜单里显示的价格不变，只是实际付款时可能免费。
+- 想要原版（有 Bug 的）行为：在 `BepInEx\config\hssqol.cfg` 的 `[ThriftFix]` 下把 `Enabled` 改为 `false`，然后重启游戏。
+
+| 设置 | 默认 | 说明 |
+|---|---|---|
+| `Enabled` | true | 修复「节约心」技能无效的 Bug |
 
 ## 其他
 
@@ -472,6 +487,7 @@ HSSQoL is a quality-of-life mod for Kairosoft's *High Sea Saga DX* (大海贼探
 - **Speed-up**: toggled with F2, at a multiplier you choose.
 - **Skip dungeon clear (跳过迷宫结算)**: toggled with F3. The clear banner, chest showcase, party EXP screen, prisoner list and in-dungeon dialogue go by in a moment.
 - **Skip job-mastered animation (跳过职业通关动画)**: toggled with F4. The window shown when a job reaches max level goes by in a moment, so chaining 转职满级 needs no clicking through.
+- **Auto job switch on full items (满仓自动转职)**: toggled with F5. When a power-up item reaches its inventory cap, a combat-party crew gets 转职满级 automatically (crews take turns; ineligible ones are skipped), eating the capped items first so later drops aren't wasted.
 - **Continuous explore (连续探索)**: one click on the dungeon depart page re-runs the same dungeon until stamina runs out.
 - **Item hotkeys (道具快捷键)**: during an exploring party's fight, press 3 / 4 / 5 to use an HP drug; SP, aura and speed drugs can get keys too.
 - **Money flow (资金流水)**: press F7 to see where your money comes from and goes, totalled by source (shops, battles, each facility's usage fee and so on).
@@ -856,11 +872,25 @@ With `[PartyNoHarvest] Enabled` on, **crew in a combat party** never pick a harv
 - Harvesting is left to crew outside parties, so with few of them harvests come in more slowly.
 - Works together with "Crew only do checked activities": party crew still choose activities by their boxes and just skip harvest facilities when choosing a facility.
 - To turn it on, set `Enabled` to `true` under `[PartyNoHarvest]` in `BepInEx\config\hssqol.cfg`, then restart the game. There is no hotkey.
-- The log records each harvest-facility pick (the first 100 per launch) so you can check it.
+- Each harvest-facility pick (the first 100 per launch) is logged at Debug level, hidden by default; to check it, add `Debug` to `LogLevels` in `BepInEx\config\BepInEx.cfg`. A party member picking a harvest facility is shown as a warning.
 
 | Setting | Default | Meaning |
 |---|---|---|
 | `Enabled` | false | Party crew skip harvest facilities |
+
+## Fix 节约心 / Thrift skill (game bug)
+
+**This is a bug in the game itself, and this feature fixes it.** 怪盗's job skill 节约心 (JP 節約の心) says "high chance to save on ship facility fees", but in the original game it **does nothing**: when a crew uses a facility, the game checks for the skill and rolls the chance, then throws the result away and charges the full fee anyway.
+
+With `[ThriftFix] Enabled` on (the default), a crew with 节约心 set uses a ship facility for free with the skill's own chance (60%): no gold or research points are taken.
+
+- Only the crew using the facility counts; other crew are unaffected.
+- The price shown in the facility menu doesn't change; only the actual payment may be free.
+- For the original (bugged) behaviour, set `Enabled` to `false` under `[ThriftFix]` in `BepInEx\config\hssqol.cfg`, then restart the game.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `Enabled` | true | Fix the 节约心 skill doing nothing |
 
 ## Other
 

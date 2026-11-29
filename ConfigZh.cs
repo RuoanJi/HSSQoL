@@ -122,6 +122,12 @@ internal static class ConfigZh
         ["JobMasterSkip.Types"] = "要快进的画面（SubForm）类型：80 职业通关窗口。加上 39 会包含「所有职业都已通关」的提示，但其他提示窗口也用这个类型。",
         ["JobMasterSkip.ShowIndicator"] = "快进开启时在右上角显示一个小标签。",
 
+        // [CapSwitch] 满仓自动转职
+        ["CapSwitch.Enabled"] = "强化道具达到持有上限时，自动对一名战斗队伍成员执行转职满级（队员轮流），避免之后掉落的道具因满仓浪费。用 ToggleKey 切换，会记住上次的设置。",
+        ["CapSwitch.ToggleKey"] = "开关「满仓自动转职」的按键。",
+        ["CapSwitch.Headroom"] = "喂食时优先吃掉已满仓的道具，直到比上限少这么多个（给下次掉落留出空间）。",
+        ["CapSwitch.ShowIndicator"] = "功能开启时在右上角显示一个小标签。",
+
         // [JobSwitch] 转职满级 / 连续转职 / 转职后装回技能
         ["JobSwitch.Enabled"] = "在转职页面显示转职满级按钮（强化满级旁边）。",
         ["JobSwitch.ChainButton"] = "在转职页面显示连续转职按钮（「道具」右边）：反复执行转职满级，直到没有可转的职业，或本轮全部职业都已通关。再按一次可停止。",
@@ -150,6 +156,9 @@ internal static class ConfigZh
         ["SmithFeed.ButtonY"] = "按钮中心在素材页面上的 Y 坐标（游戏单位）。",
         ["SmithFeed.FontScalePercent"] = "文字大小，占菜单字体的百分比。",
         ["SmithFeed.DiscScalePercent"] = "按钮大小，占游戏圆形图标的百分比。",
+
+        // [ThriftFix] 修复「节约心」
+        ["ThriftFix.Enabled"] = "修复游戏本身的 Bug：「节约心」技能（怪盗的职业技能，说明是「高几率节约船内设施的使用费」）在原版游戏中完全无效，因为游戏掷了几率却丢掉了结果。打开后，装备了该技能的船员使用设施时按技能自己的几率（60%）免费。设为 false 则恢复原版（有 Bug 的）行为。修改后需重启游戏。",
 
         // [Speed] 游戏加速
         ["Speed.ToggleKey"] = "开关游戏加速的按键。",

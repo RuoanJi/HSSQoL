@@ -48,6 +48,8 @@ public class Plugin : BasePlugin
         CrewWork.Bind(Config);
         PartyNoHarvest.Bind(Config);
         ItemHotkey.Bind(Config);
+        CapSwitch.Bind(Config);
+        ThriftFix.Bind(Config);
         ConfigZh.Apply(Config); // after every Bind
 
         // Registers the type with IL2CPP and attaches it to a persistent GameObject.
@@ -70,7 +72,7 @@ public class Plugin : BasePlugin
         if (main.AppData.GetInstance()?.player_ == null) return;
         _latePatched = true;
         // FeedButton first: the probe is optional and must never take the real feature down with it.
-        foreach (var t in new[] { typeof(FeedButton), typeof(AutoSell), typeof(EggSell), typeof(SmithFeed), typeof(DungeonSkip), typeof(ContinuousExplore), typeof(FormationFit), typeof(CrewWork), typeof(PartyNoHarvest), typeof(ItemHotkey), typeof(JobSwitch.GameSwitchPatch), typeof(MenuProbe), typeof(MenuProbe.Results) })
+        foreach (var t in new[] { typeof(FeedButton), typeof(AutoSell), typeof(EggSell), typeof(SmithFeed), typeof(DungeonSkip), typeof(ContinuousExplore), typeof(FormationFit), typeof(CrewWork), typeof(PartyNoHarvest), typeof(ThriftFix), typeof(ItemHotkey), typeof(JobSwitch.GameSwitchPatch), typeof(CapSwitch.AddPatch), typeof(MenuProbe), typeof(MenuProbe.Results) })
         {
             // The menu probe hooks hot Graphics calls every frame; only patch it when asked for.
             if ((t == typeof(MenuProbe) || t == typeof(MenuProbe.Results)) && !MenuProbeEnabled.Value) continue;
@@ -115,6 +117,8 @@ public class QoLBehaviour : MonoBehaviour
         }
         if (Plugin.LateReady) GameFeed.Tick();
         if (Plugin.LateReady) JobChain.Tick();
+        try { CapSwitch.Tick(); }
+        catch (Exception e) { Plugin.L.LogError($"CapSwitch: {e}"); }
         if (Plugin.LateReady)
         {
             try { SmithFeed.Tick(); }
@@ -135,6 +139,7 @@ public class QoLBehaviour : MonoBehaviour
         SpeedHack.Draw();
         DungeonSkip.Draw();
         JobMasterSkip.Draw();
+        CapSwitch.Draw();
         ContinuousExplore.Draw();
         MoneyLog.Draw();
         KnowLog.Draw();
