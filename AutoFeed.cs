@@ -78,7 +78,7 @@ internal static class AutoFeed
     {
         public ItemData Item;
         public string Name;
-        public int Id, Have, Min, Max;
+        public int Id, Have, Min, Max, MaxNum;   // MaxNum: inventory cap (GetMaxNum)
         public double Avg;
         public int Tier, Cap;               // effectLimit_ and GetEffectLimitParam() = (tier+1)*10
         public int[] StatMin, StatMax;      // addParam_[i] = [min, max] rolled per item with Lib.GetRand
@@ -163,7 +163,7 @@ internal static class AutoFeed
         {
             if (it == null || it.type_ != ItemData.TYPE_POWER_UP || excluded.Contains(it.id_)) continue;
             var f = new Food { Item = it, Name = it.GetName(), Id = it.id_, Have = it.GetNum(),
-                               Tier = it.effectLimit_, Cap = it.GetEffectLimitParam() };
+                               Tier = it.effectLimit_, Cap = it.GetEffectLimitParam(), MaxNum = it.GetMaxNum() };
             var rows = it.addParam_;
             int n = rows?.Length ?? 0;
             f.StatMin = new int[n]; f.StatMax = new int[n];
@@ -186,6 +186,12 @@ internal static class AutoFeed
     /// give the most stat rolls per job; this ranking also leaves big rare dishes alone.)
     /// Otherwise: most held among foods that fit; if none fit, the smallest-EXP food.
     /// </summary>
+    /// <summary>
+    /// Set by CapSwitch while it feeds: &gt;= 0 makes Choose eat foods holding more than (cap - DrainHeadroom)
+    /// first. -1 (default): normal rules.
+    /// </summary>
+    internal static int DrainHeadroom = -1;
+
     internal static Food Choose(List<Food> foods, int need, int[] statTotals, out bool forStats)
     {
         forStats = false;
@@ -193,6 +199,14 @@ internal static class AutoFeed
         var usable = foods.Where(f => f.Have > keep && f.Avg > 0).ToList();
         if (usable.Count == 0) return null;
         var fits = usable.Where(f => f.Avg <= need).ToList();
+
+        // CapSwitch: foods at or near the inventory cap go first, until they're DrainHeadroom below it.
+        if (DrainHeadroom >= 0)
+        {
+            var drain = fits.Where(f => f.Have > f.MaxNum - DrainHeadroom)
+                .OrderByDescending(f => f.Have - (f.MaxNum - DrainHeadroom)).ThenBy(f => f.Avg).FirstOrDefault();
+            if (drain != null) return drain;
+        }
 
         if (statTotals != null && PrioritizeStats.Value)
         {
@@ -325,7 +339,7 @@ internal static class AutoFeed
         return "";
     }
 
-    private static string JobClear(Character c)
+    internal static string JobClear(Character c)
     {
         if (!c.IsJobLvMax()) return "";
         var app = main.AppData.GetInstance();
@@ -347,6 +361,9 @@ internal static class AutoFeed
         }
         return note;
     }
+
+    /// <summary>Direct feed to max with no menu (job clear applied silently). Used by CapSwitch.</summary>
+    internal static void FeedDirect(Character c) => Feed(c, null, requirePreview: false);
 
     private static void Feed(Character c, SubForm menu, bool requirePreview = true)
     {

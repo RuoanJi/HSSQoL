@@ -64,10 +64,12 @@ internal static class JobMasterSkip
         Plugin.L.LogInfo($"[jobmasterskip] {(Enabled.Value ? "on" : "off")}");
     }
 
+    /// <summary>The top-right label is showing (labels below it shift down).</summary>
+    internal static bool LabelShown => Time.unscaledTime < _toastUntil || (Enabled.Value && ShowIndicator.Value);
+
     internal static void Draw()
     {
-        bool toast = Time.unscaledTime < _toastUntil;
-        if (!toast && !(Enabled.Value && ShowIndicator.Value)) return;
+        if (!LabelShown) return;
         var style = new GUIStyle(GUI.skin.label) { fontSize = 16, fontStyle = FontStyle.Bold };
         string text = Enabled.Value ? "⏭ 跳过满级动画" : "跳过满级动画 关";
         float y = 8;

@@ -91,28 +91,7 @@ internal static class JobSwitch
 
             // 2. First job, by index, that isn't mastered and that the game would let us switch to.
             var app = main.AppData.GetInstance();
-            var jobs = app.jobList_;
-            Job target = null;
-            for (int i = 0; i < jobs.Length; i++)
-            {
-                var job = jobs[i];
-                if (job == null || job.id_ == c.jobID_) continue;
-                if (c.CheckJobMaster(job)) continue;                   // already mastered
-                int check = c.CheckJobChange(job);
-                if (check != -1) continue;                             // knowledge / mastered-count / medals
-                if (job.medalNum_ > 0 && !AllowMedalJobs.Value)
-                {
-                    Log($"skipping {job.name_} (id {job.id_}): costs {job.medalNum_} medal(s), AllowMedalJobs is off");
-                    continue;
-                }
-                if (ShieldBlocks(c, job, app))
-                {
-                    Log($"skipping {job.name_} (id {job.id_}): the shield would have to be removed but there's no room for it");
-                    continue;
-                }
-                target = job;
-                break;
-            }
+            Job target = FindTarget(c, app);
             if (target == null)
             {
                 AutoFeed.Show($"JobSwitch: no unmastered job that {c.GetName()} can switch to right now.");
@@ -130,6 +109,31 @@ internal static class JobSwitch
             AutoFeed.ButtonPressed(h, c, page);
             return StepResult.Switched;
         }
+    }
+
+    /// <summary>First job, by index, that isn't mastered and that the game would let the character switch to; null if none.</summary>
+    internal static Job FindTarget(Character c, main.AppData app)
+    {
+        var jobs = app.jobList_;
+        for (int i = 0; i < jobs.Length; i++)
+        {
+            var job = jobs[i];
+            if (job == null || job.id_ == c.jobID_) continue;
+            if (c.CheckJobMaster(job)) continue;                   // already mastered
+            if (c.CheckJobChange(job) != -1) continue;             // knowledge / mastered-count / medals
+            if (job.medalNum_ > 0 && !AllowMedalJobs.Value)
+            {
+                Log($"skipping {job.name_} (id {job.id_}): costs {job.medalNum_} medal(s), AllowMedalJobs is off");
+                continue;
+            }
+            if (ShieldBlocks(c, job, app))
+            {
+                Log($"skipping {job.name_} (id {job.id_}): the shield would have to be removed but there's no room for it");
+                continue;
+            }
+            return job;
+        }
+        return null;
     }
 
     /// <summary>ProJobChange's pre-switch shield check: true when the game would refuse the switch.</summary>
@@ -153,7 +157,7 @@ internal static class JobSwitch
     }
 
     /// <summary>The "yes" branch of SubForm.ProJobChange's confirm dialog.</summary>
-    private static void Switch(Character c, Job job, main.AppData app)
+    internal static void Switch(Character c, Job job, main.AppData app)
     {
         if (job.medalNum_ > 0) app.player_.AddResearchPoint(0, 1, -job.medalNum_);
 

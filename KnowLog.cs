@@ -63,6 +63,18 @@ internal static class KnowLog
     private static int _frame;
     private static DateTime _start = DateTime.Now;
     private static bool _show;
+
+    // Event lines from other features (满仓自动转职), shown in the panel's right column. In memory only.
+    private const int MaxEvents = 100;
+    private static readonly List<(DateTime at, string text)> _events = new();
+
+    /// <summary>Adds a line to the panel's 满仓自动转职 list (newest first, last MaxEvents kept).</summary>
+    internal static void AddEvent(string text)
+    {
+        if (_events.Count > 0 && _events[^1].text == text) { _events[^1] = (DateTime.Now, text); return; }
+        _events.Add((DateTime.Now, text));
+        if (_events.Count > MaxEvents) _events.RemoveAt(0);
+    }
     private static Vector2 _scroll;
 
     internal static void Bind(ConfigFile cfg)
@@ -302,6 +314,21 @@ internal static class KnowLog
         }
         if (members.Count == 0) GUI.Label(new Rect(0, 0, iw, 20), "没有战斗队伍成员（或还没读档）。", _cell);
         GUI.EndScrollView();
+
+        // Right column: 满仓自动转职 events.
+        float ex = x + 750, ew = iw - 750, ey = tableBottom + 6;
+        if (ew > 150)
+        {
+            GUI.Label(new Rect(ex, ey, ew, 22), "满仓自动转职记录", _head);
+            ey += 24;
+            if (_events.Count == 0)
+                GUI.Label(new Rect(ex, ey, ew, 20), CapSwitch.Enabled.Value ? "还没有记录。" : $"未开启（{CapSwitch.ToggleKey.Value}）。", _cell);
+            for (int i = _events.Count - 1; i >= 0 && ey <= r.yMax - 28; i--, ey += 20)
+            {
+                var (at, text) = _events[i];
+                GUI.Label(new Rect(ex, ey, ew, 20), $"{at:HH:mm} {text}", _cell);
+            }
+        }
 
         // Sources (only those that actually gave knowledge).
         y = tableBottom + 6;
