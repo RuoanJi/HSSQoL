@@ -39,6 +39,7 @@ internal static class ConfigZh
         ["ContinuousExplore.ButtonY3"] = "按钮中心位置，占窗口高度的比例。",
         ["ContinuousExplore.IdleFrames"] = "每次回港后，要连续多少帧没有打开任何窗口才再次出发（让游戏自己的回港事件先显示）。",
         ["ContinuousExplore.MaxRuns"] = "最多连续探索几次（0 = 直到体力用完）。",
+        ["ContinuousExplore.RestartAtClear"] = "通关的一瞬间就开始下一次探索，船员直接回到迷宫，不先往船走。关闭：回港后等待（IdleFrames）再重新打开入口列表。",
 
         // [CrewWork] 船员只做勾选的活动
         ["CrewWork.StrictCheckboxes"] = "船员只做活动设置里勾选的活动（收集甲板道具、补给、解析、船内设施）。一个都没勾时和原版游戏一样。修改后需重启游戏。",

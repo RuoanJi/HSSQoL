@@ -23,6 +23,9 @@ namespace HSSQoL;
 /// (CreateWharfQuest, as GameForm.Key does), puts the cursor on the same course and answers it with a dummy dialog
 /// whose result_ is 0, so the game's own start code runs (and its own checks). The loop stops when stamina is below
 /// the cost, when a run ends without the clear screen (type 41), when a run doesn't start, or on a click on the label.
+///
+/// RestartAtClear (default): instead of waiting at the port, the next run starts inside Player.ProSearch on the very
+/// call where the run ends, before the crew walk towards the ship (see ProSearchPost).
 /// </summary>
 [HarmonyPatch]
 internal static class ContinuousExplore
@@ -30,6 +33,7 @@ internal static class ContinuousExplore
     internal static ConfigEntry<bool> Enabled;
     internal static ConfigEntry<float> ButtonX, ButtonY;
     internal static ConfigEntry<int> IdleFrames, MaxRuns;
+    internal static ConfigEntry<bool> RestartAtClear;
 
     private const int WharfQuest = 51, EditQuestForce = 90, QuestClear = 41, Departure = 23;
     private const int CostStamina = 1;   // CourseData.costType_: 1 stamina (UseStamina), 0 medals (AddResearchPoint(0, -cost))
@@ -40,7 +44,7 @@ internal static class ContinuousExplore
     private static WharfArea _area;
     private static CourseData _course;
     private static int _runs, _idle, _wait;
-    private static bool _sawClear, _clickPending, _stopRequested;
+    private static bool _sawClear, _clickPending, _stopRequested, _savePending;
     private static SubForm _lastWharf, _reopened;
     private static string _stopReason = "";
     private static float _msgUntil;
@@ -55,6 +59,8 @@ internal static class ContinuousExplore
         IdleFrames = cfg.Bind("ContinuousExplore", "IdleFrames", 30,
             "Frames with no window open after a run before the next one starts (lets the game's own end-of-run events show first).");
         MaxRuns = cfg.Bind("ContinuousExplore", "MaxRuns", 0, "Stop after this many runs (0 = until stamina runs out).");
+        RestartAtClear = cfg.Bind("ContinuousExplore", "RestartAtClear", true,
+            "Start the next run the moment a run is cleared, so the crew go straight back in instead of walking towards the ship first. Off: wait at the port (IdleFrames) and re-open the entrance list.");
     }
 
     private static Player P => main.AppData.GetInstance()?.player_;
@@ -93,6 +99,7 @@ internal static class ContinuousExplore
         _msgUntil = Time.unscaledTime + 6f;
         _stage = Stage.Off;
         _reopened = null;
+        _savePending = false;
         _stopRequested = false;
     }
 
@@ -131,6 +138,17 @@ internal static class ContinuousExplore
                 else if (++_wait > 300) Stop("没有开始探索");   // ~15 s at 20 fps: the game refused (dialog etc.)
                 break;
             case Stage.Running:
+                if (_savePending && inDungeon)
+                {
+                    // A run started at clear skips the departure walk, whose end autosaves: save once the clear
+                    // screens are gone.
+                    var f = FormManagerBase.GetInstance();
+                    if (f?.Current != null && Same(f.Top, f.Current) && f.Current.TryCast<GameForm>() != null)
+                    {
+                        _savePending = false;
+                        main.AppData.GetInstance().AutoSave();
+                    }
+                }
                 if (!inDungeon)
                 {
                     if (!_sawClear) { Stop("未通关"); break; }
@@ -230,6 +248,57 @@ internal static class ContinuousExplore
         GUI.color = c;
         GUI.DrawTexture(r, _white);
         GUI.color = old;
+    }
+
+    // SearchCourse.ProSearch (state 3) pushes the clear screen and returns true in the same call; Player.ProSearch
+    // then orders the crew home (AddCommandHide + AddCommandState 0), disposes searchCourse_ and sets searchState_ 0.
+    [HarmonyPatch(typeof(SubForm), nameof(SubForm.CreateQuestClear))]
+    [HarmonyPostfix]
+    private static void QuestClearPost()
+    {
+        if (_stage == Stage.Running) _sawClear = true;
+    }
+
+    [HarmonyPatch(typeof(Player), nameof(Player.ProSearch))]
+    [HarmonyPrefix]
+    private static void ProSearchPre(Player __instance, out bool __state) =>
+        __state = _stage == Stage.Running && __instance.searchState_ == 2;
+
+    /// <summary>
+    /// The run just ended with a clear: start the next one right here, before the crew take a step towards the ship.
+    /// Same calls as ProWharfQuest's start (RemoveBattleGroup per searching party, UseStamina(GetCost),
+    /// GoSearchArea); GoSearch clears the crew's walk-home commands and sends them back into the dungeon. The clear
+    /// screen (loot, EXP) keeps running on top; StartSearch refills HP/SP when they arrive anyway.
+    /// </summary>
+    [HarmonyPatch(typeof(Player), nameof(Player.ProSearch))]
+    [HarmonyPostfix]
+    private static void ProSearchPost(Player __instance, bool __state)
+    {
+        if (!__state || !RestartAtClear.Value || __instance.searchCourse_ != null) return;
+        if (!_sawClear || _stopRequested) return;   // Tick stops the loop
+        try
+        {
+            string why = CantRun();
+            if (why != null) { Stop(why); return; }
+            var force = __instance.GetForce();
+            var idx = __instance.searchForceIndex_;
+            if (force != null && idx != null)
+                for (int i = 0; i < idx.Size(); i++)
+                {
+                    var a = idx.Get(i);
+                    if (a == null || a.Length == 0 || a[0] < 0 || a[0] >= force.Size()) continue;
+                    var party = force.ElementAt(a[0])?.TryCast<java.util.Vector>();
+                    if (party != null) __instance.RemoveBattleGroup(party);
+                }
+            __instance.UseStamina(_course.GetCost());
+            __instance.GoSearchArea(_course);
+            if (__instance.searchCourse_ == null) { Stop("没有开始探索"); return; }
+            _runs++;
+            _sawClear = false;
+            _savePending = true;
+            Plugin.L.LogInfo($"[explore] run {_runs} started at clear: {_course.name_} (stamina left {__instance.GetStamina()})");
+        }
+        catch (Exception e) { Plugin.L.LogError($"[explore] restart: {e}"); Stop("出错"); }
     }
 
     // Remembers the entrance list the picker belongs to, and answers our re-opened list with "yes".
