@@ -37,6 +37,21 @@ internal static class CrewWork
             "With no box checked they behave as in the original game. Edit, then restart the game.");
     }
 
+    /// <summary>
+    /// True when a ship-facility choice must not land on the 解析室 (model type 7, id 15): strict mode on and 解析
+    /// unchecked while some box is checked. Analysing is a 解析室 visit: WorkAnalyze queues one directly, and
+    /// WorkShipInChip's general pass can pick it too (when the warehouse holds analysable items), so blocking
+    /// WorkAnalyze alone isn't enough. PartyNoHarvest's WorkShipInChip prefix hides those chips for such crew.
+    /// </summary>
+    internal static bool HidesLab(Human h)
+    {
+        if (!StrictCheckboxes.Value || h == null || h.crew_ == null) return false;
+        bool any = h.CheckWork(Supply, true) || h.CheckWork(Collect, true) || h.CheckWork(Analyze, true) || h.CheckWork(InShip, true);
+        return any && !h.CheckWork(Analyze, true);
+    }
+
+    internal const int LabType = 7; // ShipInChipModel.TYPE_LABO
+
     /// <summary>True when this activity must be skipped: feature on, crew has some box checked, but not this one.</summary>
     private static bool Blocked(Human h, int bit, string what)
     {

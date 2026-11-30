@@ -396,6 +396,7 @@ Mod 在**每次转职后**都把游戏记住的那个技能装回去：
 - **一个都没勾**：和原版游戏一样，什么都可能做。
 - 全部勾选也和原版一样（所有活动都允许）。
 - 不勾“船内设施”就不会去用设施，既省下设施使用费，也不会从设施获得知识。
+- **解析就是去解析室**：游戏里“船内设施”也可能挑中解析室（仓库里有待解析的道具时），船员在那里同样会解析。所以没勾“解析”的船员也不会被派去解析室，解析只由勾了“解析”的船员来做。
 - 判断勾选用的是游戏自己的方法，所以游戏里对全体船员统一设置的活动同样有效。只影响船员，不影响商人和访客。
 - 打开方法：在 `BepInEx\config\hssqol.cfg` 的 `[CrewWork]` 下把 `StrictCheckboxes` 改为 `true`，然后重启游戏。没有快捷键。
 
@@ -878,6 +879,7 @@ The activities you check for a crew member (collect deck items, supply, analyze,
 - **None checked:** same as the original game; anything can happen.
 - All checked is also the original game (everything is allowed).
 - Leaving ship facilities unchecked stops facility visits: no usage fees, but no knowledge from facilities either.
+- **Analysing means going to the 解析室 (lab).** The game's ship-facility choice can also pick the lab (when the warehouse holds items to analyse), and crew analyse there too. So crew without analyze checked never go to the lab either; only crew with analyze checked analyse.
 - It reads the boxes the way the game does, so an activity setting the game applies to all crew is respected too. Only crew are affected, not merchants or visitors.
 - To turn it on, set `StrictCheckboxes` to `true` under `[CrewWork]` in `BepInEx\config\hssqol.cfg`, then restart the game. There is no hotkey.
 

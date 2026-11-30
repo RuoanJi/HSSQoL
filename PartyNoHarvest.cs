@@ -18,6 +18,10 @@ namespace HSSQoL;
 /// member we fill one slot of each free harvest chip with that crew for the length of the call (looks occupied),
 /// and empty it again afterwards. Nothing else runs in between (single-threaded game loop), and the chosen chip is
 /// never one of ours, so the arrays end exactly as they were.
+///
+/// The same prefix also hides the 解析室 (type 7) for crew that CrewWork.HidesLab (strict checkboxes on, 解析
+/// unchecked): otherwise the general pass can still send them there to analyse items. It lives here, not in its
+/// own patch class, so one prefix and one finalizer own all masking on this method.
 /// </summary>
 [HarmonyPatch]
 internal static class PartyNoHarvest
@@ -54,11 +58,15 @@ internal static class PartyNoHarvest
     private static void Pre(Human __instance)
     {
         Restore(); // in case a previous call threw before the finalizer
-        if (!Enabled.Value || __instance?.crew_ == null) return;
+        if (__instance?.crew_ == null) return;
         try
         {
             var p = main.AppData.GetInstance()?.player_;
-            if (p == null || !InParty(p, __instance)) return;
+            if (p == null) return;
+            bool hideHarvest = Enabled.Value && InParty(p, __instance);
+            bool hideLab = CrewWork.HidesLab(__instance);
+            if (!hideHarvest && !hideLab) return;
+            int harvest = 0;
             var floors = p.currentShip_?.GetShip()?.inMap_;
             if (floors == null) return;
             for (int f = 0; f < floors.Length; f++)
@@ -69,7 +77,10 @@ internal static class PartyNoHarvest
                 {
                     var chip = chips.Get(i)?.TryCast<game.map.ShipInChip>();
                     var model = chip?.GetModel();
-                    if (model == null || !model.IsHarvestChip()) continue;
+                    if (model == null) continue;
+                    bool isHarvest = hideHarvest && model.IsHarvestChip();
+                    bool isLab = hideLab && model.type_ == CrewWork.LabType;
+                    if (!isHarvest && !isLab) continue;
                     var arr = chip.building_?.visitHuman_;
                     if (arr == null || arr.Length == 0) continue;
                     bool free = true;
@@ -77,14 +88,15 @@ internal static class PartyNoHarvest
                     if (!free) continue;
                     arr[0] = __instance;
                     _masked.Add((arr, 0));
+                    if (isHarvest) harvest++;
                 }
             }
-            if (_masked.Count > 0)
+            if (harvest > 0)
             {
                 string name;
                 try { name = __instance.crew_.GetName(); } catch { name = "#" + __instance.forceID_; }
                 if (_logged.Add(name))
-                    Plugin.Dbg($"[partynoharvest] {name} (in party): hiding {_masked.Count} harvest facilities");
+                    Plugin.Dbg($"[partynoharvest] {name} (in party): hiding {harvest} harvest facilities");
             }
         }
         catch (Exception e)
@@ -92,28 +104,6 @@ internal static class PartyNoHarvest
             Restore();
             Plugin.L.LogError($"[partynoharvest] {e.Message}");
         }
-    }
-
-    private static int _picks;
-
-    /// <summary>Logs who picks a harvest facility (first 100 per session), so the rule can be checked in the log.</summary>
-    [HarmonyPatch(typeof(Human), nameof(Human.SetVistQueue))]
-    [HarmonyPostfix]
-    private static void PickPost(Human __instance)
-    {
-        if (!Enabled.Value || _picks >= 100 || __instance?.crew_ == null) return;
-        try
-        {
-            var model = __instance.GetVisitChip()?.GetModel();
-            if (model == null || !model.IsHarvestChip()) return;
-            var p = main.AppData.GetInstance()?.player_;
-            bool party = p != null && InParty(p, __instance);
-            _picks++;
-            var msg = $"[partynoharvest] pick {__instance.crew_.GetName()} -> harvest type {model.type_} (in party: {party})";
-            if (party) Plugin.L.LogWarning(msg + " UNEXPECTED"); // the rule failed: always show it
-            else Plugin.Dbg(msg);
-        }
-        catch (Exception e) { Plugin.L.LogError($"[partynoharvest] pick: {e.Message}"); }
     }
 
     [HarmonyPatch(typeof(Human), "WorkShipInChip")]
