@@ -134,6 +134,9 @@ internal static class ConfigZh
         ["JobSwitch.Enabled"] = "在转职页面显示转职满级按钮（强化满级旁边）。",
         ["JobSwitch.ChainButton"] = "在转职页面显示连续转职按钮（「道具」右边）：反复执行转职满级，直到没有可转的职业，或本轮全部职业都已通关。再按一次可停止。",
         ["JobSwitch.AllowMedalJobs"] = "也选择需要消耗勋章才能转的职业（会像游戏自己转职一样扣掉勋章）。关闭时跳过这些职业。",
+        // [PartyChain] 队伍连续转职 / 队伍均衡转职
+        ["PartyChain.Mode"] = "F8 面板的队伍连续转职按钮和满仓自动转职（F5）如何选职业。MasterAll：每名战斗队伍成员精通尽可能多的职业（是否转需要勋章的职业按 [JobSwitch] AllowMedalJobs）。Balance（队伍均衡转职）：免勋章的职业谁都可以先转；勋章职业只给累计精通次数最少的队员，让整队拉平（会消耗勋章，不看 AllowMedalJobs）。",
+        ["PartyChain.ToleranceRounds"] = "Balance 模式（F8 按钮和满仓自动转职）：队员的累计精通次数比最少的队员多出不超过这么多轮（一轮 = 精通全部职业）时，才可以花勋章转职。0 = 只有最少的队员可以。",
         ["JobSwitch.RestoreSkill"] = "每次转职后（游戏自己的转职或转职满级），装回角色转入某职业时被游戏卸下的那个职业技能。游戏只在新职业的技能还没学会时才装回，所以反复通关职业时从不装回。使用游戏存档里本来就有的字段，Mod 不另存任何数据。",
 
         // [KnowLog] 知识获取记录

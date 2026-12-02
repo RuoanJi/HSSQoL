@@ -229,7 +229,7 @@ internal static class KnowLog
 
     // ---------------------------------------------------------------- panel
 
-    private static GUIStyle _box, _head, _cell, _num, _pos, _dim, _warn, _wrap;
+    private static GUIStyle _box, _head, _cell, _num, _pos, _dim, _dimLeft, _warn, _wrap;
     private static Texture2D _bg;
 
     private static void Styles()
@@ -249,6 +249,7 @@ internal static class KnowLog
         _pos.normal.textColor = new Color(0.45f, 0.9f, 0.5f);
         _dim = new GUIStyle(_num) { fontSize = 12 };
         _dim.normal.textColor = new Color(0.6f, 0.65f, 0.7f);
+        _dimLeft = new GUIStyle(_dim) { alignment = TextAnchor.UpperLeft };
         _warn = new GUIStyle(_num);
         _warn.normal.textColor = new Color(1f, 0.75f, 0.35f);
         _wrap = new GUIStyle(_cell) { wordWrap = true, clipping = TextClipping.Overflow };
@@ -265,7 +266,7 @@ internal static class KnowLog
 
         GUI.Label(new Rect(x, y, iw - 260, 24), $"战斗队员知识获取 ({PanelKey.Value} 关闭)", _head);
         if (GUI.Button(new Rect(x + iw - 80, y, 80, 24), "重置")) { Reset(); _events.Clear(); }
-        if (GUI.Button(new Rect(x + iw - 250, y, 160, 24), PartyChain.Pending ? "运行中…" : "队伍连续转职") && !PartyChain.Pending)
+        if (GUI.Button(new Rect(x + iw - 250, y, 160, 24), PartyChain.Pending ? "运行中…" : PartyChain.ButtonLabel) && !PartyChain.Pending)
             PartyChain.Request();
         y += 28;
         var span = DateTime.Now - _start;
@@ -314,6 +315,13 @@ internal static class KnowLog
             int[] lv = null;
             try { var kl = c.Crew.knowLv_; lv = new int[Types]; for (int t = 0; t < Types; t++) lv[t] = kl[t]; } catch { lv = null; }
             DrawRow(0, ty, c.Name, c.Gain, rate, lv, _cell, cx, totX, colW, totW);
+            // Lifetime job masteries (Character.jobMasterAllCount_, the game's own saved count) under the name.
+            try
+            {
+                var ch = c.Crew.TryCast<Character>();
+                if (ch != null) GUI.Label(new Rect(0, ty + 20, 120, 18), $"累计精通 {ch.jobMasterAllCount_}", _dimLeft);
+            }
+            catch { }
             ty += 42;
         }
         if (members.Count == 0) GUI.Label(new Rect(0, 0, iw, 20), "没有战斗队伍成员（或还没读档）。", _cell);

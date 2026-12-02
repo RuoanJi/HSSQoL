@@ -58,6 +58,7 @@ public class Plugin : BasePlugin
         PartyNoHarvest.Bind(Config);
         ItemHotkey.Bind(Config);
         CapSwitch.Bind(Config);
+        PartyChain.Bind(Config);
         ThriftFix.Bind(Config);
         ConfigZh.Apply(Config); // after every Bind
 

@@ -18,7 +18,7 @@ HSSQoL 是 Kairosoft《大海贼探险物语DX》（High Sea Saga DX，Steam / W
 - **游戏加速**：按 F2 开关，倍率可自由设置。
 - **跳过迷宫结算**：按 F3 开关，迷宫通关后的横幅、宝箱展示、经验结算、俘虏选择和迷宫内对话一闪而过。
 - **跳过职业通关动画**：按 F4 开关，职业升到满级时弹出的职业通关窗口一闪而过，连续转职满级时不用一个个点。
-- **满仓自动转职**：按 F5 开关。强化道具达到持有上限时，自动对一名战斗队伍成员执行转职满级（队员轮流，不符合条件的跳过），先吃掉满仓的道具，后面掉落的道具不再浪费。
+- **满仓自动转职**：按 F5 开关。强化道具达到持有上限时，自动对一名战斗队伍成员执行转职满级（队员轮流，不符合条件的跳过；均衡模式下勋章职业优先给累计精通最少的队员），先吃掉满仓的道具，后面掉落的道具不再浪费。
 - **连续探索**：在迷宫出发页面一键反复打同一个迷宫，直到体力用完。
 - **道具快捷键**：探索队伍战斗中按 3 / 4 / 5 直接使用回复药，SP 药、光环之药、速度之药也可设键。
 - **资金流水**：按 F7 查看钱从哪里来、花到哪里去，按来源（商店、战斗、各个设施的使用费等）统计。
@@ -143,9 +143,21 @@ F8 面板右上角的 **队伍连续转职** 按钮按队伍、按位置依次�
 
 - 一名队员没有可转的职业（知识不够）或全部职业都通关后，换下一名队员；
 - 强化道具不够把新职业升到满级时，整个过程停下（转职前就估算，不会把队员留在低等级的新职业上）；
-- 开启了 `AllowMedalJobs` 且勋章不够转某个职业时，整个过程停下。
+- 开启了 `AllowMedalJobs`（或使用均衡模式）且勋章不够转某个职业时，整个过程停下。
 
-结束后面板的「转职记录」里会列出每名队员这次精通了几个职业，没有精通新职业的队员合并为一行；中途停下时会注明原因（强化道具不足、勋章不足）。需要先关闭游戏窗口。正在探索的队伍也会照常转职。
+结束后面板的「转职记录」里会列出每名队员这次精通了几个职业及累计精通次数，没有精通新职业的队员合并为一行；中途停下时会注明原因（强化道具不足、勋章不足）。
+
+**均衡模式**（`[PartyChain] Mode = Balance`，按钮变为 **队伍均衡转职**）：适合勋章而不是知识成为瓶颈的时候。
+
+1. 每名队员先精通所有不需要勋章的职业；
+2. 然后勋章职业优先给累计精通次数最少的队员（游戏存档里本来就有的累计次数，每精通一个职业 +1），每次一个职业，再顺带精通因此解锁的免勋章职业；
+3. 比最少的队员多出 `ToleranceRounds`（默认 1）轮以上的队员原地等待，直到其他人追上（一轮 = 精通全部职业一次）。知识不够、暂时转不了的队员会被跳过。
+
+均衡模式会消耗勋章，与 `AllowMedalJobs` 设置无关。
+
+这个设置同样适用于 **满仓自动转职**（F5）：均衡模式下，强化道具满仓时先找有免勋章职业可转的队员（队员轮流）；都没有时，才给累计精通次数最少的队员（不超过最少者 + `ToleranceRounds` 轮）转勋章职业。
+
+需要先关闭游戏窗口。正在探索的队伍也会照常转职。
 
 ## 转职后装回技能
 
@@ -501,7 +513,7 @@ HSSQoL is a quality-of-life mod for Kairosoft's *High Sea Saga DX* (大海贼探
 - **Speed-up**: toggled with F2, at a multiplier you choose.
 - **Skip dungeon clear (跳过迷宫结算)**: toggled with F3. The clear banner, chest showcase, party EXP screen, prisoner list and in-dungeon dialogue go by in a moment.
 - **Skip job-mastered animation (跳过职业通关动画)**: toggled with F4. The window shown when a job reaches max level goes by in a moment, so chaining 转职满级 needs no clicking through.
-- **Auto job switch on full items (满仓自动转职)**: toggled with F5. When a power-up item reaches its inventory cap, a combat-party crew gets 转职满级 automatically (crews take turns; ineligible ones are skipped), eating the capped items first so later drops aren't wasted.
+- **Auto job switch on full items (满仓自动转职)**: toggled with F5. When a power-up item reaches its inventory cap, a combat-party crew gets 转职满级 automatically (crews take turns; ineligible ones are skipped; in Balance mode medal jobs go to the crews with the fewest masteries), eating the capped items first so later drops aren't wasted.
 - **Continuous explore (连续探索)**: one click on the dungeon depart page re-runs the same dungeon until stamina runs out.
 - **Item hotkeys (道具快捷键)**: during an exploring party's fight, press 3 / 4 / 5 to use an HP drug; SP, aura and speed drugs can get keys too.
 - **Money flow (资金流水)**: press F7 to see where your money comes from and goes, totalled by source (shops, battles, each facility's usage fee and so on).
@@ -626,9 +638,21 @@ The **队伍连续转职** button at the top right of the F8 panel runs 连续�
 
 - When a crew has no job it can switch to (not enough knowledge) or completes the round, it moves on to the next crew;
 - when the power-up items can't bring the new job to max, the whole run stops (checked before switching, so no crew is left at a low level on a new job);
-- with `AllowMedalJobs` on, when there aren't enough medals for a job, the whole run stops.
+- with `AllowMedalJobs` on (or in Balance mode), when there aren't enough medals for a job, the whole run stops.
 
-At the end the panel's 转职记录 list shows how many jobs each crew mastered (crews that mastered none share one line) and, if the run stopped early, why (not enough power-up items or medals). Game windows must be closed first. Parties out exploring are included too.
+At the end the panel's 转职记录 list shows how many jobs each crew mastered and its lifetime total (crews that mastered none share one line) and, if the run stopped early, why (not enough power-up items or medals).
+
+**Balance mode** (`[PartyChain] Mode = Balance`; the button reads **队伍均衡转职**): for when medals, not knowledge, are the bottleneck.
+
+1. Every crew first masters all the jobs that cost no medals;
+2. then medal jobs go to the crew with the fewest masteries in total (the game's own saved lifetime count, +1 per job mastered), one job at a time, plus any medal-free jobs that unlocks;
+3. a crew more than `ToleranceRounds` (default 1) rounds ahead of the lowest one waits until the others catch up (one round = mastering every job once). Crews that can't switch yet (not enough knowledge) are passed over.
+
+Balance mode spends medals whatever `AllowMedalJobs` says.
+
+The same setting drives **Auto job switch on full items** (满仓自动转职, F5): in Balance mode, when a power-up item is full, a crew with a medal-free job to switch to goes first (crews take turns); only when there's none does a medal job go to the crew with the fewest masteries in total (within the lowest + `ToleranceRounds` rounds).
+
+Game windows must be closed first. Parties out exploring are included too.
 
 ## Re-equip job skill after switching (转职后装回技能)
 

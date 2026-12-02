@@ -23,7 +23,9 @@ namespace HSSQoL;
 /// One run: walk the combat-party crews (Player.force_, party by party, slot by slot) starting after the last crew
 /// used, and take the first eligible one:
 ///   - current job at max level,
-///   - a job to switch to (JobSwitch.FindTarget: same rules as 转职满级, incl. AllowMedalJobs),
+///   - a job to switch to (JobSwitch.FindTarget: same rules as 转职满级, incl. AllowMedalJobs). With [PartyChain]
+///     Mode = Balance: medal-free jobs first (any crew, in rotation); only if none, a medal job for the crews with the
+///     fewest masteries in total, lowest first, within ToleranceRounds rounds of the lowest (see Candidates),
 ///   - enough usable food to bring the new job to max (estimated with the foods' average EXP), so a party crew
 ///     is never left at a low level.
 /// Each switch (and a full item with no eligible crew) is listed in the F8 panel (KnowLog.AddEvent).
@@ -127,12 +129,11 @@ internal static class CapSwitch
         if (_runsLeft == 0) { Done(null, "every party crew had a turn this trigger; waiting for the next drop"); return; }
 
         string cappedNames = string.Join("、", capped.Select(f => $"{f.Name}{f.Have}/{f.MaxNum}"));
-        for (int k = 0; k < crews.Count; k++)
+        foreach (var (idx, allowMedal) in Candidates(crews))
         {
-            int idx = (_next + k) % crews.Count;
             var c = crews[idx];
-            var target = Eligible(c, app, foods, out string why);
-            if (target == null) { Log($"skip {c.GetName()}: {why}"); continue; }
+            var target = Eligible(c, app, foods, allowMedal, out string why);
+            if (target == null) { Log($"skip {c.GetName()}{(allowMedal == true ? " (medal pass)" : "")}: {why}"); continue; }
 
             _next = idx + 1;
             _runsLeft--;
@@ -145,7 +146,8 @@ internal static class CapSwitch
             AutoFeed.DrainHeadroom = -1;
 
             string lv = c.IsJobLvMax() ? "满级" : $"Lv{c.GetLv()}/{c.GetLvMax()}";
-            Message($"{c.GetName()} {from}→{target.name_}（{lv}）");
+            string medal = target.medalNum_ > 0 ? $"，勋章 {target.medalNum_}" : "";
+            Message($"{c.GetName()} {from}→{target.name_}（{lv}{medal}，累计 {c.jobMasterAllCount_}）");
             Log($"done: {AutoFeed.Describe(c)}");
 
             // Still capped: try the next crew after a short pause; otherwise this trigger is done.
@@ -156,11 +158,32 @@ internal static class CapSwitch
         Done($"{cappedNames} 已满，但没有可转职的队员", "no eligible party crew");
     }
 
+    /// <summary>
+    /// The crews to try, in order, as (index into crews, medal jobs allowed; null = AllowMedalJobs).
+    /// MasterAll: every crew once, starting after the last one used, per AllowMedalJobs.
+    /// Balance ([PartyChain] Mode): first the same rotation with medal-free jobs only; then, for a job that may cost
+    /// medals, the crews with the fewest masteries in total (jobMasterAllCount_), lowest first, as long as they are
+    /// at most ToleranceRounds rounds above the lowest crew (PartyChain.MedalLimit).
+    /// </summary>
+    private static IEnumerable<(int idx, bool? allowMedal)> Candidates(List<Character> crews)
+    {
+        bool balance = PartyChain.Mode.Value == PartyChain.RunMode.Balance;
+        for (int k = 0; k < crews.Count; k++)
+            yield return ((_next + k) % crews.Count, balance ? false : null);
+        if (!balance) yield break;
+        int limit = PartyChain.MedalLimit(crews.Min(c => c.jobMasterAllCount_));
+        foreach (int i in Enumerable.Range(0, crews.Count).OrderBy(i => crews[i].jobMasterAllCount_))
+        {
+            if (crews[i].jobMasterAllCount_ > limit) yield break;
+            yield return (i, true);
+        }
+    }
+
     /// <summary>The job to switch to, or null with the reason.</summary>
-    private static Job Eligible(Character c, main.AppData app, List<AutoFeed.Food> foods, out string why)
+    private static Job Eligible(Character c, main.AppData app, List<AutoFeed.Food> foods, bool? allowMedal, out string why)
     {
         if (!c.IsJobLvMax()) { why = $"{c.GetJobName()} Lv {c.GetLv()}/{c.GetLvMax()}, not max"; return null; }
-        var target = JobSwitch.FindTarget(c, app);
+        var target = JobSwitch.FindTarget(c, app, allowMedal);
         if (target == null) { why = "no job to switch to"; return null; }
         if (!EnoughFood(c, target, foods, out why)) return null;
         return target;

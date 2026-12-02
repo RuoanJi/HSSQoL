@@ -111,9 +111,13 @@ internal static class JobSwitch
         }
     }
 
-    /// <summary>First job, by index, that isn't mastered and that the game would let the character switch to; null if none.</summary>
-    internal static Job FindTarget(Character c, main.AppData app)
+    /// <summary>
+    /// First job, by index, that isn't mastered and that the game would let the character switch to; null if none.
+    /// allowMedal: whether jobs that cost medals may be picked (null: the AllowMedalJobs setting).
+    /// </summary>
+    internal static Job FindTarget(Character c, main.AppData app, bool? allowMedal = null)
     {
+        bool medal = allowMedal ?? AllowMedalJobs.Value;
         var jobs = app.jobList_;
         for (int i = 0; i < jobs.Length; i++)
         {
@@ -121,9 +125,9 @@ internal static class JobSwitch
             if (job == null || job.id_ == c.jobID_) continue;
             if (c.CheckJobMaster(job)) continue;                   // already mastered
             if (c.CheckJobChange(job) != -1) continue;             // knowledge / mastered-count / medals
-            if (job.medalNum_ > 0 && !AllowMedalJobs.Value)
+            if (job.medalNum_ > 0 && !medal)
             {
-                Log($"skipping {job.name_} (id {job.id_}): costs {job.medalNum_} medal(s), AllowMedalJobs is off");
+                Log($"skipping {job.name_} (id {job.id_}): costs {job.medalNum_} medal(s), medal jobs not allowed here");
                 continue;
             }
             if (ShieldBlocks(c, job, app))
