@@ -13,7 +13,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "hssqol";
     public const string Name = "High Sea Saga QoL";
-    public const string Version = "0.3.0";
+    public const string Version = "0.4.0";
 
     internal static ManualLogSource L;
     internal static ConfigEntry<KeyCode> DebugOverlayKey;
