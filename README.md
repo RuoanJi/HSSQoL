@@ -468,6 +468,7 @@ Mod 在**每次转职后**都把游戏记住的那个技能装回去：
 | [迷宫战斗](docs/dungeon-fights.md) | 迷宫里一场随机战斗由几组敌人组成、敌人从哪张表来、各游戏模式下的敌人等级，以及 BOSS 何时只出现一次 |
 | [自由对战对手](https://ruoanji.github.io/HSSQoL/docs/freebattle.html) | 游戏自带的 142 支自由对战舰队：按 Net 海贼等级分档、每支舰队的船员和怪物阵容，以及对手的抽选规则和对手船出现的位置 |
 | [布局设计器数据](docs/layout-data.md) | 船舱布局设计器用到的数据和规则；原始数据在 [`docs/data/`](docs/data/) |
+| [长时间游玩变慢的调查记录](docs/perf-investigation.md) | 游戏越玩越卡的排查记录（暂停中）：测到的数据、已排除的原因、未解决的问题和继续调查的方法 |
 
 重新生成：在游戏里按 **F10**（`DataDump`）导出 `BepInEx\hssqol-data.json`，然后在 `docs` 文件夹运行 `python make_loot.py`、`python make_ports.py`、`python make_jobs_html.py` 或 `python make_facilities_html.py`。脚本按 `HSS_GAME_DIR` 环境变量找游戏目录，也可以把 JSON 路径作为第一个参数传入。
 
@@ -963,6 +964,7 @@ With `[ThriftFix] Enabled` on (the default), a crew with 节约心 set uses a sh
 | [Dungeon fights](docs/dungeon-fights.md) | How many enemy groups make up a random dungeon fight, which table they come from, enemy level in each game mode, and when a boss only appears once |
 | [Free-battle opponents](https://ruoanji.github.io/HSSQoL/docs/freebattle.html) | The 142 bundled 自由对战 fleets: their tiers by Net pirate rank, every fleet's crew and monsters, how opponents are picked, and where the opponent ship appears |
 | [Layout designer data](docs/layout-data.md) | The data and rules the ship layout designer uses; raw data in [`docs/data/`](docs/data/) |
+| [Long-session slowdown notes](docs/perf-investigation.md) | Notes from investigating why the game slows down over long sessions (paused): measurements, what is ruled out, the open question, and how to resume |
 
 To regenerate: press **F10** in game (`DataDump`) to write `BepInEx\hssqol-data.json`, then run `python make_loot.py`, `python make_ports.py`, `python make_jobs_html.py` or `python make_facilities_html.py` from the `docs` folder. The scripts find the game folder through the `HSS_GAME_DIR` environment variable, or take the JSON path as their first argument.
 
