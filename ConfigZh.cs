@@ -49,6 +49,10 @@ internal static class ConfigZh
         ["Debug.OverlayToggleKey"] = "显示或隐藏屏幕上的调试信息（强化满级面板）。每次启动默认关闭。",
         ["Debug.MenuProbe"] = "启用 F6：把一帧的菜单绘制调用写进日志（会每帧挂钩 Graphics，平时请保持关闭）。",
 
+        // [GoTitle] 回到标题
+        ["GoTitle.Enabled"] = "在主菜单「系统」页旁显示「回到标题」按钮（PC 版菜单里没有这一项）。回到标题不会存档，请先存档。",
+        ["GoTitle.SystemTab"] = "主菜单当前页（menuCurrent_）在「系统」页时的 mode_。",
+
         // [DungeonSkip] 跳过迷宫结算
         ["DungeonSkip.Enabled"] = "快进迷宫通关结算（横幅、宝箱展示、队伍经验结算）。用 ToggleKey 切换，会记住上次的设置。",
         ["DungeonSkip.ToggleKey"] = "开关「跳过迷宫结算」的按键。",

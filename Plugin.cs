@@ -60,6 +60,7 @@ public class Plugin : BasePlugin
         CapSwitch.Bind(Config);
         PartyChain.Bind(Config);
         ThriftFix.Bind(Config);
+        GoTitle.Bind(Config);
         ConfigZh.Apply(Config); // after every Bind
 
         // Registers the type with IL2CPP and attaches it to a persistent GameObject.
@@ -129,6 +130,11 @@ public class QoLBehaviour : MonoBehaviour
         if (Plugin.LateReady) JobChain.Tick();
         if (Plugin.LateReady)
         {
+            try { GoTitle.Tick(); }
+            catch (Exception e) { Plugin.L.LogError($"GoTitle: {e}"); }
+        }
+        if (Plugin.LateReady)
+        {
             try { PartyChain.Tick(); }
             catch (Exception e) { Plugin.L.LogError($"PartyChain: {e}"); }
         }
@@ -159,6 +165,7 @@ public class QoLBehaviour : MonoBehaviour
         MoneyLog.Draw();
         KnowLog.Draw();
         ItemHotkey.Draw();
+        GoTitle.Draw();
         if (!Plugin.DebugOverlay) return;
         GUI.Label(new Rect(10, 10, 600, 24), $"HSSQoL {Plugin.Version} debug ({Plugin.DebugOverlayKey.Value} to hide)");
         AutoFeed.Draw();
